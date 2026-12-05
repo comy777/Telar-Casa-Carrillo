@@ -96,12 +96,12 @@
     transition: clip-path 820ms var(--mov-salida);
   }
   [data-mov="historia"][data-espera] .taller { clip-path: inset(0 100% 0 0); }
+  /* El texto se pinta detrás de las franjas, de izquierda a derecha (borde duro, sin subir) */
   [data-mov="historia"] .texto {
-    transition:
-      opacity 420ms var(--mov-salida) 260ms,
-      translate 520ms var(--mov-salida) 260ms;
+    clip-path: inset(0 0 0 0);
+    transition: clip-path var(--mov-pintar) var(--mov-salida) 260ms;
   }
-  [data-mov="historia"][data-espera] .texto { opacity: 0; translate: 0 16px; }
+  [data-mov="historia"][data-espera] .texto { clip-path: inset(0 100% 0 0); }
 
   @media (prefers-reduced-motion: reduce) {
     [data-espera], [data-espera] * { clip-path: none !important; opacity: 1 !important; translate: none !important; rotate: none !important; scale: none !important; }

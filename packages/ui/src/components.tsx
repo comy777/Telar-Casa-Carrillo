@@ -163,12 +163,22 @@ export function CampoSelect({
   return (
     <div className={cx("campo", error && "con-error", className)}>
       <label htmlFor={inputId}>{etiqueta}</label>
-      <select ref={ref} id={inputId} aria-invalid={error ? true : undefined} {...props}>
+      <select
+        ref={ref}
+        id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={cx(ayuda ? `${inputId}-ayuda` : null, error ? `${inputId}-error` : null) || undefined}
+        {...props}
+      >
         {children}
       </select>
-      {ayuda ? <span className="campo-ayuda">{ayuda}</span> : null}
+      {ayuda ? (
+        <span className="campo-ayuda" id={`${inputId}-ayuda`}>
+          {ayuda}
+        </span>
+      ) : null}
       {error ? (
-        <span className="campo-error" role="alert">
+        <span className="campo-error" id={`${inputId}-error`} role="alert">
           {error}
         </span>
       ) : null}
@@ -190,10 +200,20 @@ export function CampoTexto({
   return (
     <div className={cx("campo", error && "con-error", className)}>
       <label htmlFor={inputId}>{etiqueta}</label>
-      <textarea ref={ref} id={inputId} aria-invalid={error ? true : undefined} {...props} />
-      {ayuda ? <span className="campo-ayuda">{ayuda}</span> : null}
+      <textarea
+        ref={ref}
+        id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={cx(ayuda ? `${inputId}-ayuda` : null, error ? `${inputId}-error` : null) || undefined}
+        {...props}
+      />
+      {ayuda ? (
+        <span className="campo-ayuda" id={`${inputId}-ayuda`}>
+          {ayuda}
+        </span>
+      ) : null}
       {error ? (
-        <span className="campo-error" role="alert">
+        <span className="campo-error" id={`${inputId}-error`} role="alert">
           {error}
         </span>
       ) : null}

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
-import { Esqueleto, Icono } from "@telar/ui";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Esqueleto, Icono, SelectorTema } from "@telar/ui";
 import { useSesion } from "@/lib/sesion";
 import { STOREFRONT_URL } from "@/lib/env";
 import { Ingresar } from "./ingresar";
@@ -73,6 +73,30 @@ export function Marco({ children }: { children: ReactNode }) {
     setRutaMenu(ruta);
     setMenu(false);
   }
+  const botonMenu = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  // En el teléfono el menú es un cajón: con él abierto, Escape lo cierra y el foco entra en él;
+  // al cerrarlo vuelve al botón. Cerrado queda inert (fuera del tabulador y de los lectores).
+  const [movil, setMovil] = useState(false);
+  useEffect(() => {
+    const consulta = window.matchMedia("(max-width: 900px)");
+    const alCambiar = () => setMovil(consulta.matches);
+    alCambiar();
+    consulta.addEventListener("change", alCambiar);
+    return () => consulta.removeEventListener("change", alCambiar);
+  }, []);
+  useEffect(() => {
+    if (!menu) return;
+    navRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenu(false);
+        botonMenu.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", alTeclear);
+    return () => document.removeEventListener("keydown", alTeclear);
+  }, [menu]);
 
   if (estado === "cargando") {
     return (
@@ -100,12 +124,18 @@ export function Marco({ children }: { children: ReactNode }) {
 
   return (
     <div className="admin">
-      <aside className={menu ? "admin-nav abierto" : "admin-nav"} aria-label="Panel">
+      <aside
+        ref={navRef}
+        id="nav-admin"
+        className={menu ? "admin-nav abierto" : "admin-nav"}
+        aria-label="Panel"
+        inert={movil && !menu}
+      >
         <div className="admin-marca">
           <Link href="/">Telar Casa Carrillo</Link>
           <span>Panel</span>
         </div>
-        <nav id="nav-admin">
+        <nav>
           {GRUPOS.map((g) => {
             const visibles = g.enlaces.filter((e) => !e.permiso || puede(e.permiso));
             if (visibles.length === 0) return null;
@@ -131,11 +161,21 @@ export function Marco({ children }: { children: ReactNode }) {
           <button type="button" onClick={() => void salir()}>
             <Icono nombre="salir" width={16} height={16} /> Salir
           </button>
+          <SelectorTema className="admin-tema" />
         </div>
       </aside>
+      {movil && menu ? (
+        <button type="button" className="admin-velo" aria-label="Cerrar menú" tabIndex={-1} onClick={() => setMenu(false)} />
+      ) : null}
       <div className="admin-contenido">
         <div className="admin-barra-movil">
-          <button type="button" aria-expanded={menu} aria-controls="nav-admin" onClick={() => setMenu((v) => !v)}>
+          <button
+            ref={botonMenu}
+            type="button"
+            aria-expanded={menu}
+            aria-controls="nav-admin"
+            onClick={() => setMenu((v) => !v)}
+          >
             <Icono nombre={menu ? "cerrar" : "menu"} /> Menú
           </button>
           <span>Telar Casa Carrillo · Panel</span>

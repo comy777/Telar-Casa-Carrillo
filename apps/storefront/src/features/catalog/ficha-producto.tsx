@@ -1,13 +1,15 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Existencias, Precio, cx } from "@telar/ui";
+import { Existencias, Precio, cx, estiloLana } from "@telar/ui";
 // Carrito oculto por ahora: descomentar para volver a vender en línea.
 // import { Boton, Cantidad } from "@telar/ui";
 // import { errorMessage } from "@telar/api-client";
 import type { ProductDetail } from "@/lib/catalog";
+import { FotoLana } from "@/components/foto-lana";
+import { pedidoDirecto } from "@/lib/pedido-directo";
+import { BarraPedido, BotonPedido } from "./boton-pedido";
 // import { useCarrito } from "@/features/cart/cart-context";
 // import { useVentaCerrada } from "@/features/navigation/navegacion-context";
 
@@ -17,7 +19,7 @@ type Variante = ProductDetail["variants"][number];
 const etiquetaVariante = (v: Variante) => Object.values(v.attributes)[0] ?? v.name;
 // const MAX_POR_LINEA = 10; // carrito oculto
 
-export function FichaProducto({ producto }: { producto: ProductDetail }) {
+export function FichaProducto({ producto, whatsapp }: { producto: ProductDetail; whatsapp?: string | null }) {
   const variantes = producto.variants;
   const inicial = variantes.find((v) => v.availability !== "OUT_OF_STOCK") ?? variantes[0];
   const [varianteId, setVarianteId] = useState(inicial?.id);
@@ -41,14 +43,27 @@ export function FichaProducto({ producto }: { producto: ProductDetail }) {
 
   // const agotada = !variante || variante.availability === "OUT_OF_STOCK"; // carrito oculto
   const atributo = Object.keys(variantes[0]?.attributes ?? {})[0];
+  const lana = estiloLana(producto);
+  // Venta en línea apagada: la acción es pedirla directo a la familia.
+  const pedido = pedidoDirecto({
+    nombre: producto.name,
+    slug: producto.slug,
+    agotada: !variante || variante.availability === "OUT_OF_STOCK",
+    whatsapp,
+  });
 
   return (
     <div className="ficha">
       <div className="galeria">
-        <div className="principal foto-real">
-          {foto ? (
-            <Image src={foto.url} alt={foto.altText ?? producto.name} fill priority sizes="(max-width: 900px) 100vw, 58vw" />
-          ) : null}
+        <div className="principal foto-real" style={lana}>
+          <FotoLana
+            src={foto?.url}
+            alt={foto?.altText ?? producto.name}
+            rotulo={producto.name}
+            fill
+            priority
+            sizes="(max-width: 900px) 100vw, 58vw"
+          />
         </div>
         {fotos.length > 1 ? (
           <ul className="miniaturas" aria-label="Fotos de la pieza">
@@ -56,11 +71,12 @@ export function FichaProducto({ producto }: { producto: ProductDetail }) {
               <li key={f.id}>
                 <button
                   type="button"
+                  style={lana}
                   aria-current={f.id === foto?.id}
                   aria-label={`Ver foto ${i + 1}${f.altText ? `: ${f.altText}` : ""}`}
                   onClick={() => setFotoId(f.id)}
                 >
-                  <Image src={f.url} alt="" fill sizes="120px" />
+                  <FotoLana src={f.url} alt="" fill sizes="120px" />
                 </button>
               </li>
             ))}
@@ -110,7 +126,12 @@ export function FichaProducto({ producto }: { producto: ProductDetail }) {
               {variantes.map((v) => {
                 const img = producto.images.find((i) => i.variantId === v.id);
                 return (
-                  <label key={v.id} className={cx("muestra", img && "con-foto")} title={etiquetaVariante(v)}>
+                  <label
+                    key={v.id}
+                    className={cx("muestra", img && "con-foto")}
+                    title={etiquetaVariante(v)}
+                    style={estiloLana({ id: v.id, name: etiquetaVariante(v) })}
+                  >
                     <input
                       type="radio"
                       name="variante"
@@ -123,7 +144,7 @@ export function FichaProducto({ producto }: { producto: ProductDetail }) {
                       }}
                       aria-label={`${etiquetaVariante(v)}${v.availability === "OUT_OF_STOCK" ? ", agotada" : ""}`}
                     />
-                    <span>{img ? <Image src={img.url} alt="" width={52} height={36} /> : etiquetaVariante(v)}</span>
+                    <span>{img ? <FotoLana src={img.url} alt="" width={52} height={36} /> : etiquetaVariante(v)}</span>
                   </label>
                 );
               })}
@@ -132,6 +153,8 @@ export function FichaProducto({ producto }: { producto: ProductDetail }) {
         ) : null}
 
         {variante ? <Existencias disponibilidad={variante.availability} /> : null}
+
+        <BotonPedido pedido={pedido} />
 
         {/* Carrito oculto por ahora: descomentar para volver a vender en línea.
         <div className="compra">
@@ -156,9 +179,12 @@ export function FichaProducto({ producto }: { producto: ProductDetail }) {
           <li>
             <Link href="/cambios-y-devoluciones">Cambios y devoluciones</Link> · <Link href="/derecho-de-retracto">Derecho de retracto</Link>
           </li>
+          {/* Carrito oculto por ahora: volver a mostrar junto con la venta en línea.
           <li>Pago seguro con Wompi: tarjeta, PSE o Nequi</li>
+          */}
         </ul>
       </form>
+      <BarraPedido pedido={pedido} precio={variante?.price ?? null} nombre={producto.name} />
     </div>
   );
 }

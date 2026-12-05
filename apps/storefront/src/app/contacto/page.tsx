@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getProduct } from "@/lib/catalog";
 import { getStoreSettings } from "@/lib/content";
 import { FormularioContacto } from "@/features/content/formulario-contacto";
 
@@ -10,8 +11,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contacto" },
 };
 
-export default async function Contacto() {
-  const { settings: s } = await getStoreSettings();
+export default async function Contacto({ searchParams }: { searchParams: Promise<{ pieza?: string | string[] }> }) {
+  const { pieza: slugPieza } = await searchParams;
+  // Llega desde «Pedir esta pieza»: el asunto y el mensaje van ya escritos con el nombre real.
+  const [{ settings: s }, pieza] = await Promise.all([
+    getStoreSettings(),
+    typeof slugPieza === "string" && slugPieza ? getProduct(slugPieza).catch(() => null) : Promise.resolve(null),
+  ]);
   const whatsapp = s?.whatsapp?.replace(/[^\d]/g, "");
   return (
     <main className="envoltura seccion-pagina">
@@ -20,7 +26,7 @@ export default async function Contacto() {
       </p>
       <h1 className="titulo-pagina">Escríbenos</h1>
       <div className="contacto">
-        <FormularioContacto />
+        <FormularioContacto pieza={pieza?.name} />
         <aside className="tabla contacto-datos" aria-label="Otros medios">
           <h2>Otros medios</h2>
           {s?.contactEmail || s?.contactPhone || whatsapp || s?.location ? (

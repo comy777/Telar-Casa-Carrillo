@@ -57,6 +57,13 @@ const TRAZOS = {
       <circle cx="12" cy="12" r="3" />
     </>
   ),
+  sol: (
+    <>
+      <path d="M8 8h8v8H8z" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
+    </>
+  ),
+  luna: <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" />,
 } as const;
 
 export type NombreIcono = keyof typeof TRAZOS;

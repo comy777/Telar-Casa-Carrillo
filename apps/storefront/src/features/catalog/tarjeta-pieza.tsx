@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
-import { cx, formatoPesos, textoDisponibilidad } from "@telar/ui";
+import { cx, estiloLana, formatoPesos, textoDisponibilidad } from "@telar/ui";
+import { FotoLana } from "@/components/foto-lana";
 import type { ProductCard } from "@/lib/catalog";
 
 /** Tarjeta de pieza: foto con el doblez de la lana y la etiqueta de precio pintada encima. */
@@ -9,16 +9,15 @@ export function TarjetaPieza({ pieza, prioridad = false }: { pieza: ProductCard;
   return (
     <li className={cx("pieza", agotada && "agotada")}>
       <Link href={`/productos/${pieza.slug}`}>
-        <div className="foto-pieza foto-real">
-          {pieza.image ? (
-            <Image
-              src={pieza.image.url}
-              alt={pieza.image.altText ?? pieza.name}
-              fill
-              sizes="(max-width: 600px) 50vw, (max-width: 1200px) 33vw, 320px"
-              priority={prioridad}
-            />
-          ) : null}
+        <div className="foto-pieza foto-real" style={estiloLana(pieza)}>
+          <FotoLana
+            src={pieza.image?.url}
+            alt={pieza.image?.altText ?? pieza.name}
+            rotulo={pieza.name}
+            fill
+            sizes="(max-width: 600px) 50vw, (max-width: 1200px) 33vw, 320px"
+            priority={prioridad}
+          />
         </div>
         <div className="etiqueta">
           <strong>

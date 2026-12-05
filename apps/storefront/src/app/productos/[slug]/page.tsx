@@ -32,7 +32,7 @@ const DISPONIBILIDAD = {
 
 export default async function Producto({ params }: Props) {
   const { slug } = await params;
-  const [p, relacionadas, { storeName }] = await Promise.all([getProduct(slug), getRelated(slug), getStoreSettings()]);
+  const [p, relacionadas, { storeName, settings }] = await Promise.all([getProduct(slug), getRelated(slug), getStoreSettings()]);
   if (!p) notFound();
 
   const categoria = p.categories[0];
@@ -86,7 +86,7 @@ export default async function Producto({ params }: Props) {
         <span aria-current="page">{p.name}</span>
       </p>
 
-      <FichaProducto producto={p} />
+      <FichaProducto producto={p} whatsapp={settings?.whatsapp} />
 
       <section className="detalle" aria-label="Detalles de la pieza">
         <div>

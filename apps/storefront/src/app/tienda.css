@@ -1,20 +1,18 @@
 /* Ajustes del storefront sobre los componentes del mundo (packages/ui). */
 @layer components {
-  .saltar { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--almagre); color: #fff; padding: 10px 14px; font-weight: 700; }
+  .saltar { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--verde-hondo); color: var(--cal); padding: 10px 14px; font-weight: 700; }
   .saltar:focus { top: 12px; }
 
   .aviso-tienda { background: var(--verde-hondo); color: var(--verde-claro); text-align: center; font-size: 0.9rem; font-weight: 600; padding: 8px var(--gutter); }
 
   /* Bandas con la foto real: una franja de la pieza doblada */
-  .banda.con-foto { background: var(--oveja); }
   .banda .banda-foto { object-fit: cover; object-position: center 40%; z-index: 0; }
   .banda.con-foto::before { z-index: 1; }
-  .banda .rotulo { z-index: 2; background: var(--cal); color: var(--tinta); }
+  .banda .rotulo { z-index: 2; background: var(--lana); color: var(--letra, var(--cal)); }
   .banda[aria-pressed="true"] .rotulo { background: var(--verde); color: var(--cal); }
   .banda:focus-visible { outline-offset: -3px; }
   .desde { font-family: var(--texto); font-size: 0.55em; font-weight: 600; vertical-align: middle; margin-right: 4px; }
-  .precio-pintado .antes, .precio-pintado s { font-family: var(--texto); font-size: 1rem; color: var(--verde-claro); margin-left: 10px; vertical-align: middle; }
-  .tabla .tejedor a { font-weight: 700; }
+  .precio-pintado s { font-family: var(--texto); font-size: 1rem; color: var(--verde-claro); margin-left: 10px; vertical-align: middle; }
 
   /* Banner principal como tabla pintada junto a su foto */
   .letrero-banner .envoltura { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0; align-items: stretch; }
@@ -51,7 +49,7 @@
   @media (max-width: 900px) { .testimonios { grid-template-columns: 1fr; } }
 
   .boletin-ok { color: var(--cal); font-size: 1.05rem; }
-  .boletin-error { color: #f6b3ad; }
+  .boletin-error { color: var(--color-almagre-claro); }
   .boletin .consentimiento a { color: var(--cal); }
 
   .pieza .foto-pieza img { object-fit: cover; }
@@ -99,7 +97,7 @@
 
   .muestra.con-foto span { padding: 0; overflow: hidden; }
   .muestra.con-foto img { width: 52px; height: 36px; object-fit: cover; }
-  .muestra span { display: grid; place-items: center; min-width: 52px; font-size: 0.75rem; font-weight: 700; color: var(--tinta); }
+  .muestra span { display: grid; place-items: center; min-width: 52px; font-size: 0.75rem; font-weight: 700; color: var(--letra, var(--color-tinta)); }
 
   /* Acceso (ingresar, registro, recuperación) */
   .acceso { display: grid; justify-items: center; padding-block: clamp(32px, 6vw, 80px); }
@@ -110,7 +108,7 @@
   .acceso-tabla a, .enlace-claro { color: var(--cal); font-weight: 600; }
   .acceso-tabla .aviso a { color: inherit; }
   .acceso-pie { margin-top: 20px; text-align: center; }
-  .acceso-pie a { color: var(--verde); font-weight: 700; }
+  .acceso-pie a { color: var(--enlace); font-weight: 700; }
 
   /* Cuenta */
   .cuenta { padding-bottom: clamp(48px, 7vw, 96px); }
@@ -119,18 +117,18 @@
   .cuenta-nav { display: grid; gap: 2px; position: sticky; top: 88px; }
   .cuenta-nav a, .boton-salir { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; text-decoration: none; font-weight: 600; background: none; border: 0; cursor: pointer; text-align: left; }
   .cuenta-nav a[aria-current] { background: var(--verde); color: var(--cal); }
-  .cuenta-nav a:hover:not([aria-current]) { background: var(--cal-sombra); }
-  .boton-salir { color: var(--almagre); margin-top: 12px; }
+  .cuenta-nav a:hover:not([aria-current]) { background: var(--suelo-sombra); }
+  .boton-salir { color: var(--tinta-suave); margin-top: 12px; }
   .cuenta-contenido { display: grid; gap: 24px; }
-  .tarjeta-cuenta { background: #fff; padding: clamp(20px, 3vw, 32px); box-shadow: inset 0 6px 0 var(--verde); }
+  .tarjeta-cuenta { background: var(--papel); padding: clamp(20px, 3vw, 32px); box-shadow: inset 0 6px 0 var(--verde); }
   .tarjeta-cuenta h2 { font-family: var(--display); font-weight: 400; font-size: 1.5rem; margin-bottom: 16px; }
   .tarjeta-cuenta p { max-width: 64ch; margin-bottom: 14px; }
-  .zona-peligro { box-shadow: inset 0 6px 0 var(--almagre); }
+  .zona-peligro { box-shadow: inset 0 6px 0 var(--error); }
   .casilla-alineada { align-self: end; padding-bottom: 12px; }
   @media (max-width: 760px) {
     .cuenta-cuerpo { grid-template-columns: 1fr; }
     .cuenta-nav { position: static; display: flex; overflow-x: auto; gap: 6px; }
-    .cuenta-nav a, .boton-salir { white-space: nowrap; box-shadow: inset 0 0 0 2px var(--gris-claro); }
+    .cuenta-nav a, .boton-salir { white-space: nowrap; box-shadow: inset 0 0 0 2px var(--borde); }
     .boton-salir { margin-top: 0; }
   }
 
@@ -138,24 +136,24 @@
   .direccion { font-style: normal; display: grid; gap: 2px; margin-bottom: 12px; }
   .direccion-cabeza { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
   .direccion-etiqueta { font-weight: 700; }
-  .insignia { display: inline-block; padding: 3px 10px; font-size: 0.8rem; font-weight: 700; background: var(--verde-claro); color: var(--verde-hondo); white-space: nowrap; }
-  .estado-pending_payment { background: #f6e7c1; color: #6b4e00; }
-  .estado-cancelled, .estado-refunded { background: var(--cal-sombra); color: var(--tinta-suave); }
+  .insignia { display: inline-block; padding: 3px 10px; font-size: 0.8rem; font-weight: 700; background: var(--info-fondo); color: var(--info-texto); white-space: nowrap; }
+  .estado-pending_payment { background: var(--ambar-fondo); color: var(--ambar-texto); }
+  .estado-cancelled, .estado-refunded { background: var(--suelo-sombra); color: var(--tinta-suave); }
   .estado-delivered { background: var(--verde); color: var(--cal); }
 
   .lista-pedidos { list-style: none; display: grid; gap: 8px; }
-  .fila-pedido { display: grid; grid-template-columns: 1.2fr 1fr 0.8fr auto auto; gap: 16px; align-items: center; padding: 16px 18px; background: #fff; text-decoration: none; }
-  .fila-pedido:hover { box-shadow: inset 0 0 0 2px var(--verde); }
+  .fila-pedido { display: grid; grid-template-columns: 1.2fr 1fr 0.8fr auto auto; gap: 16px; align-items: center; padding: 16px 18px; background: var(--papel); text-decoration: none; }
+  .fila-pedido:hover { box-shadow: inset 0 0 0 2px var(--trazo); }
   .pedido-numero { font-weight: 700; font-variant-numeric: tabular-nums; }
   @media (max-width: 760px) { .fila-pedido { grid-template-columns: 1fr auto; } .fila-pedido > span:nth-child(2), .fila-pedido > span:nth-child(3) { display: none; } }
 
-  .pedido { display: grid; gap: 24px; background: #fff; padding: clamp(20px, 3vw, 36px); }
+  .pedido { display: grid; gap: 24px; background: var(--papel); padding: clamp(20px, 3vw, 36px); }
   .pedido-cabeza { display: flex; justify-content: space-between; gap: 16px; align-items: start; flex-wrap: wrap; }
   .pedido-cabeza h2 { font-family: var(--display); font-weight: 400; font-size: 1.7rem; }
   .pedido-cabeza p { color: var(--tinta-suave); }
   .avance { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; counter-reset: paso; }
-  .avance li { padding-top: 14px; font-size: 0.85rem; font-weight: 600; color: var(--tinta-suave); border-top: 6px dashed var(--gris-claro); }
-  .avance li.hecho { border-top-style: solid; border-top-color: var(--verde); color: var(--verde-hondo); }
+  .avance li { padding-top: 14px; font-size: 0.85rem; font-weight: 600; color: var(--tinta-suave); border-top: 6px dashed var(--borde); }
+  .avance li.hecho { border-top-style: solid; border-top-color: var(--trazo); color: var(--enlace); }
   .pedido-lineas { list-style: none; display: grid; gap: 14px; }
   .pedido-lineas li { display: grid; grid-template-columns: 72px 1fr auto; gap: 14px; align-items: start; }
   .pedido-lineas li > div:nth-child(2) { display: grid; gap: 2px; }
@@ -168,22 +166,22 @@
   .totales .total dd { font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
   .totales .iva { color: var(--tinta-suave); font-size: 0.85rem; }
   .pedido-envio h3 { font-weight: 700; margin-bottom: 8px; }
-  .despacho { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--cal-sombra); }
+  .despacho { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--suelo-sombra); }
   .guia { font-variant-numeric: tabular-nums; font-weight: 700; }
   .eventos { margin-top: 8px; padding-left: 1.2em; display: grid; gap: 4px; font-size: 0.9rem; }
 
   /* Preguntas frecuentes, contacto y páginas */
   .faqs { display: grid; gap: 8px; max-width: 820px; }
-  .faq { background: #fff; box-shadow: inset 4px 0 0 var(--verde); }
+  .faq { background: var(--papel); box-shadow: inset 4px 0 0 var(--verde); }
   .faq summary { cursor: pointer; padding: 18px 20px; font-weight: 700; font-size: 1.05rem; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
   .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::after { content: "+"; font-family: var(--display); font-size: 1.4rem; line-height: 1; color: var(--verde); }
+  .faq summary::after { content: "+"; font-family: var(--display); font-size: 1.4rem; line-height: 1; color: var(--enlace); }
   .faq[open] summary::after { content: "−"; }
   .faq .prosa { padding: 0 20px 20px; }
   .faq-pie { margin-top: 16px; }
-  .faq-pie a, .pagina-texto a { color: var(--verde); font-weight: 700; }
+  .faq-pie a, .pagina-texto a { color: var(--enlace); font-weight: 700; }
   .contacto { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
-  .contacto-formulario { background: #fff; padding: clamp(20px, 3vw, 36px); box-shadow: inset 0 6px 0 var(--verde); }
+  .contacto-formulario { background: var(--papel); padding: clamp(20px, 3vw, 36px); box-shadow: inset 0 6px 0 var(--verde); }
   .contacto-datos { position: static; }
   .contacto-datos h2 { font-family: var(--display); font-weight: 400; font-size: 1.6rem; }
   .contacto-datos dl { display: grid; gap: 4px; }
@@ -207,7 +205,7 @@
   .resumen-lineas li { display: flex; justify-content: space-between; gap: 12px; }
   .cupon label { font-weight: 600; font-size: 0.9rem; color: var(--verde-claro); }
   .cupon .fila { display: flex; margin-top: 6px; }
-  .cupon input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 0; background: var(--cal); color: var(--tinta); text-transform: uppercase; letter-spacing: 0.04em; }
+  .cupon input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 0; background: var(--cal); color: var(--color-tinta); }
   .cupon .boton { min-height: 44px; box-shadow: inset 0 0 0 2px var(--cal); background: transparent; color: var(--cal); }
   .cupon .boton:hover { background: var(--cal); color: var(--verde-hondo); }
   .resumen .nota, .tabla .nota { color: var(--verde-claro); font-size: 0.9rem; }
@@ -222,24 +220,24 @@
   }
 
   .pasadas { display: grid; gap: clamp(20px, 3vw, 32px); }
-  .pasada { border: 0; background: #fff; padding: clamp(20px, 3vw, 32px); display: grid; gap: 16px; box-shadow: inset 0 6px 0 var(--verde); min-width: 0; }
+  .pasada { border: 0; background: var(--papel); padding: clamp(20px, 3vw, 32px); display: grid; gap: 16px; box-shadow: inset 0 6px 0 var(--verde); min-width: 0; }
   .pasada legend { float: left; width: 100%; display: flex; align-items: center; gap: 12px; font-family: var(--display); font-size: 1.5rem; margin-bottom: 4px; }
   .pasada legend + * { clear: both; }
   .pasada-num { display: grid; place-items: center; width: 36px; height: 36px; background: var(--verde); color: var(--cal); font-size: 1.1rem; }
   .nota { font-size: 0.9rem; color: var(--tinta-suave); }
-  .nota a { color: var(--verde); font-weight: 700; }
-  .factura summary { cursor: pointer; font-weight: 600; color: var(--verde-hondo); min-height: 44px; display: flex; align-items: center; }
+  .nota a { color: var(--enlace); font-weight: 700; }
+  .factura summary { cursor: pointer; font-weight: 600; color: var(--enlace); min-height: 44px; display: flex; align-items: center; }
   .factura[open] summary { margin-bottom: 8px; }
   .opciones-radio { display: grid; gap: 8px; }
-  .opcion-radio { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; box-shadow: inset 0 0 0 2px var(--cal-sombra); cursor: pointer; }
-  .opcion-radio:has(input:checked) { box-shadow: inset 0 0 0 2px var(--verde); background: rgb(213 227 217 / 0.35); }
-  .opcion-radio input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--verde); flex: none; }
+  .opcion-radio { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; box-shadow: inset 0 0 0 2px var(--borde); cursor: pointer; }
+  .opcion-radio:has(input:checked) { box-shadow: inset 0 0 0 2px var(--trazo); background: var(--info-fondo); }
+  .opcion-radio input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--trazo); flex: none; }
   .opcion-radio .direccion { margin: 0; }
   .opcion-texto { display: grid; gap: 2px; flex: 1; }
   .opcion-texto span { font-size: 0.9rem; color: var(--tinta-suave); }
   .opcion-precio { font-weight: 700; font-variant-numeric: tabular-nums; }
 
-  .linea-carrito { display: grid; grid-template-columns: 72px 1fr auto; gap: 14px; padding-block: 16px; border-bottom: 1px solid var(--cal-sombra); align-items: start; }
+  .linea-carrito { display: grid; grid-template-columns: 72px 1fr auto; gap: 14px; padding-block: 16px; border-bottom: 1px solid var(--suelo-sombra); align-items: start; }
   .linea-carrito .miniatura { width: 72px; aspect-ratio: 4 / 5; }
   .linea-carrito .miniatura img { width: 100%; height: 100%; object-fit: cover; }
   .linea-datos { display: grid; gap: 6px; }
@@ -247,10 +245,34 @@
   .linea-nombre:hover { text-decoration: underline; }
   .linea-variante { font-size: 0.9rem; color: var(--tinta-suave); }
   .linea-acciones { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .linea-acciones .cantidad { box-shadow: inset 0 0 0 2px var(--gris-claro); background: #fff; }
-  .linea-acciones .cantidad button { width: 40px; min-height: 40px; }
+  .linea-acciones .cantidad { box-shadow: inset 0 0 0 2px var(--borde); background: var(--papel); color: var(--tinta); }
+  .linea-acciones .cantidad button { width: 44px; min-height: 44px; }
   .linea-total { font-variant-numeric: tabular-nums; }
   .lineas-carrito { list-style: none; }
   .subtotal { display: flex; justify-content: space-between; font-size: 1.1rem; }
   .subtotal strong { font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
+
+  /* Pedir directo (mientras el carrito está oculto): la única acción almagre de la tabla */
+  .pedido-directo { display: grid; gap: 8px; margin-top: 6px; }
+  .pedido-directo .boton-accion { width: 100%; }
+  .tabla .pedido-directo .nota { margin: 0; }
+
+  /* Barra fija del teléfono: aparece cuando el botón de la tabla quedó arriba */
+  .barra-pedido { display: none; }
+  @media (max-width: 900px) {
+    .barra-pedido {
+      display: flex; align-items: center; gap: 12px;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+      padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+      background: var(--verde); color: var(--cal); border-top: 6px solid var(--verde-hondo);
+      translate: 0 110%; transition: translate 240ms var(--ease-despliegue);
+    }
+    .barra-pedido[data-visible] { translate: 0 0; }
+    .barra-pedido > div:first-child { display: grid; min-width: 0; flex: 1; line-height: 1.25; }
+    .barra-pedido strong { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .barra-pedido span { font-family: var(--display); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+    .barra-pedido .pedido-directo { margin: 0; flex: none; }
+    .barra-pedido .boton-accion { width: auto; min-height: 48px; padding: 0 18px; }
+    .barra-pedido :focus-visible { outline-color: var(--aviso); }
+  }
 }

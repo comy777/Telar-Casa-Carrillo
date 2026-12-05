@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Alfa_Slab_One, Hanken_Grotesk } from "next/font/google";
+import Script from "next/script";
+import { SCRIPT_TEMA } from "@telar/ui";
 import "./globals.css";
 import { Proveedores } from "./proveedores";
 
@@ -13,8 +15,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-CO" className={`${alfa.variable} ${hanken.variable}`}>
+    // suppressHydrationWarning: el script de tema marca data-theme en <html> antes de hidratar.
+    <html lang="es-CO" className={`${alfa.variable} ${hanken.variable}`} suppressHydrationWarning>
       <body>
+        <Script id="tema" strategy="beforeInteractive">
+          {SCRIPT_TEMA}
+        </Script>
         <Proveedores>{children}</Proveedores>
       </body>
     </html>

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { EstadoVacio, claseBoton, formatoPesos } from "@telar/ui";
+import { EstadoVacio, claseBoton, estiloLana, estiloLanaIndice, formatoPesos } from "@telar/ui";
+import { FotoLana } from "@/components/foto-lana";
 import { getArtisans, getCategories, getProducts } from "@/lib/catalog";
 import { getBanners, getStoreSettings, getTestimonials } from "@/lib/content";
 import { PilaPuesto } from "@/features/catalog/pila-puesto";
@@ -46,7 +47,7 @@ export default async function Inicio() {
     <main>
       {s?.announcement ? <p className="aviso-tienda">{s.announcement}</p> : null}
 
-      {pila.length > 0 ? <PilaPuesto piezas={pila} /> : null}
+      {pila.length > 0 ? <PilaPuesto piezas={pila} whatsapp={s?.whatsapp} /> : null}
 
       {banner ? (
         <section className="seccion letrero-banner" aria-labelledby="t-banner">
@@ -74,8 +75,8 @@ export default async function Inicio() {
               Lo que sale del telar
             </h2>
             <div className="letreros">
-              {categorias.slice(0, 3).map((c) => (
-                <Link key={c.id} className="letrero-cat" href={`/categorias/${c.slug}`}>
+              {categorias.slice(0, 3).map((c, i) => (
+                <Link key={c.id} className="letrero-cat" href={`/categorias/${c.slug}`} style={estiloLanaIndice(i)}>
                   {c.imageUrl ? (
                     <Image className="foto-cat" src={c.imageUrl} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" />
                   ) : null}
@@ -160,8 +161,8 @@ export default async function Inicio() {
                 {masVendidas.items.map((p) => (
                   <li key={p.id} className={p.availability === "OUT_OF_STOCK" ? "agotada" : undefined}>
                     <Link href={`/productos/${p.slug}`}>
-                      <span className="muestra-lana foto-real">
-                        {p.image ? <Image src={p.image.url} alt="" width={28} height={18} /> : null}
+                      <span className="muestra-lana foto-real" style={estiloLana(p)}>
+                        <FotoLana src={p.image?.url} alt="" width={28} height={18} />
                       </span>
                       {p.name}
                     </Link>

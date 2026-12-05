@@ -11,6 +11,7 @@
   --color-verde-claro: #d5e3d9;
   --color-almagre: #9e2b25;
   --color-almagre-hondo: #7d211c;
+  --color-almagre-claro: #f2a59e;
   --color-tinta: #1a1a17;
   --color-tinta-suave: #4a4943;
   --color-blanco: #ffffff;
@@ -35,9 +36,14 @@
   --ease-despliegue: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/*
+ * Papeles (roles). Los colores de @theme son la paleta fija; estos alias dicen qué hace
+ * cada color en pantalla. El tema oscuro cambia solo los roles del muro (suelo, papel,
+ * tinta, trazos): las tablas verdes, la lana y el almagre son pintura y no cambian.
+ */
 @layer base {
   :root {
-    /* Alias cortos que usan las clases de componentes */
+    /* Paleta fija (alias cortos) */
     --cal: var(--color-cal);
     --cal-sombra: var(--color-cal-sombra);
     --verde: var(--color-verde);
@@ -45,8 +51,7 @@
     --verde-claro: var(--color-verde-claro);
     --almagre: var(--color-almagre);
     --almagre-hondo: var(--color-almagre-hondo);
-    --tinta: var(--color-tinta);
-    --tinta-suave: var(--color-tinta-suave);
+    --blanco: var(--color-blanco);
     --aviso: var(--color-aviso);
     --crudo: var(--color-crudo);
     --oveja: var(--color-oveja);
@@ -59,20 +64,85 @@
     --gutter: clamp(16px, 4vw, 56px);
     --max: 1360px;
     --paso: 8px;
+
+    /* Roles del muro: tema claro (cal encalada) */
+    color-scheme: light;
+    --suelo: var(--color-cal);
+    --suelo-sombra: var(--color-cal-sombra);
+    --papel: var(--color-blanco);
+    --tinta: var(--color-tinta);
+    --tinta-suave: var(--color-tinta-suave);
+    --borde: var(--color-gris-claro);
+    --enlace: var(--color-verde-hondo);
+    --trazo: var(--color-verde);
+    --foco: var(--color-almagre);
+    --error: var(--color-almagre-hondo);
+    --error-fondo: #f6dedc;
+    --ambar-fondo: #f6e7c1;
+    --ambar-texto: #6b4e00;
+    --info-fondo: var(--color-verde-claro);
+    --info-texto: var(--color-verde-hondo);
+    --velo: rgb(26 26 23 / 0.45);
   }
 
-  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scrollbar-color: var(--verde) var(--cal-sombra); }
+  /*
+   * Tema oscuro: el muro de noche. Cal apagada a un gris casi negro con un punto de verde,
+   * tinta de cal, trazos verdes aclarados para que se lean (≥3:1) y el foco en almagre claro.
+   * Se aplica si el sistema lo pide y nadie eligió claro, o si se eligió oscuro.
+   */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --suelo: #121512;
+      --suelo-sombra: #1f241f;
+      --papel: #1a1e1a;
+      --tinta: #ecebe5;
+      --tinta-suave: #b8b6ad;
+      --borde: #4b5049;
+      --enlace: #a6d0b4;
+      --trazo: #4e9b72;
+      --foco: var(--color-almagre-claro);
+      --error: var(--color-almagre-claro);
+      --error-fondo: #3b1d1a;
+      --ambar-fondo: #3a3016;
+      --ambar-texto: #f0d48a;
+      --info-fondo: #1d3a2a;
+      --info-texto: #cfe3d6;
+      --velo: rgb(0 0 0 / 0.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --suelo: #121512;
+    --suelo-sombra: #1f241f;
+    --papel: #1a1e1a;
+    --tinta: #ecebe5;
+    --tinta-suave: #b8b6ad;
+    --borde: #4b5049;
+    --enlace: #a6d0b4;
+    --trazo: #4e9b72;
+    --foco: var(--color-almagre-claro);
+    --error: var(--color-almagre-claro);
+    --error-fondo: #3b1d1a;
+    --ambar-fondo: #3a3016;
+    --ambar-texto: #f0d48a;
+    --info-fondo: #1d3a2a;
+    --info-texto: #cfe3d6;
+    --velo: rgb(0 0 0 / 0.6);
+  }
+
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scrollbar-color: var(--trazo) var(--suelo-sombra); }
   body {
     font-family: var(--texto);
     font-size: 1rem;
     line-height: 1.55;
     color: var(--tinta);
-    background: var(--cal);
+    background: var(--suelo);
     -webkit-font-smoothing: antialiased;
   }
   a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
   ::selection { background: var(--verde); color: var(--cal); }
-  :focus-visible { outline: 3px solid var(--almagre); outline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
   .bg-verde :focus-visible, .tabla :focus-visible, .letrero-nav :focus-visible { outline-color: var(--aviso); }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }

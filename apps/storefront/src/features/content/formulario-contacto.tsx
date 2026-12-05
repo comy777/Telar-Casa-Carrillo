@@ -19,10 +19,13 @@ const esquema = z.object({
 });
 type Datos = z.infer<typeof esquema>;
 
-export function FormularioContacto() {
+export function FormularioContacto({ pieza }: { pieza?: string | undefined }) {
   const [enviado, setEnviado] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { register, handleSubmit, setError: setCampo, formState } = useForm<Datos>({ resolver: zodResolver(esquema) });
+  const { register, handleSubmit, setError: setCampo, formState } = useForm<Datos>({
+    resolver: zodResolver(esquema),
+    defaultValues: pieza ? { subject: `Pedido: ${pieza}`, message: `Hola, quiero pedir «${pieza}». ` } : undefined,
+  });
   const e = formState.errors;
 
   if (enviado) {

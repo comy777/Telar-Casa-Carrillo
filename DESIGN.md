@@ -226,9 +226,31 @@ A cold lime-wash ground, a deep painted green, a family of undyed wool neutrals,
 ### Named Rules
 **The One Door Rule.** Almagre is the action and nothing else: primary buttons and the focus ring. Never a heading, a border, a badge or decoration.
 
+**The Warning Exception.** Validation and destructive states use the `--error` role (light: `almagre-hondo`; dark: `almagre-claro`) as text, a 2px field stroke or a 6px top rule only, never as a fill. Logout, admin alerts and chart hovers are not errors: they use `tinta-suave`, `aviso` and the green trazo.
+
 **The Wool Is the Color Rule.** Product surfaces (bands, card photos, category signs, swatches, gallery) take their fill from the piece's own wool via `--lana`, never from the UI palette. When real photos arrive they replace the fill; the wool stays as the loading/background color.
 
 **The Painted Board Rule.** Green is architecture, carrying roughly 30–50% of a screen. Text on green is `cal` (primary) or `verde-claro` (secondary), never `tinta`.
+
+### Roles and dark theme
+The palette above is fixed paint. Screens read it through roles in `packages/ui/src/styles/theme.css`, and only the wall roles change in dark mode. Green boards, wool and almagre are paint and stay the same.
+
+| Role | Light | Dark | Use |
+|---|---|---|---|
+| `--suelo` | `cal` | `#121512` | page ground |
+| `--suelo-sombra` | `cal-sombra` | `#1f241f` | placeholders, hover on ground |
+| `--papel` | `blanco` | `#1a1e1a` | fields, cards, panels |
+| `--tinta` / `--tinta-suave` | `tinta` / `tinta-suave` | `#ecebe5` / `#b8b6ad` | text on ground |
+| `--borde` | `gris-claro` | `#4b5049` | field and outline strokes |
+| `--enlace` | `verde-hondo` | `#a6d0b4` | green text on ground |
+| `--trazo` | `verde` | `#4e9b72` | green strokes, accents and focus borders on ground (≥3:1) |
+| `--foco` | `almagre` | `almagre-claro` | focus ring on ground |
+| `--error`, `--error-fondo`, `--ambar-*`, `--info-*` | | | status tints |
+
+Dark applies when the system asks for it and nobody chose light, or when someone chose dark with the sign-bar toggle (`SelectorTema`, saved in `localStorage`, set on `<html data-theme>` before paint). Text sitting on fixed paint, such as an oveja tag, the quantity stepper on cal or a coupon field, uses `--color-tinta` so it does not flip.
+
+### Wool per piece
+The backend has no wool field yet. `lanaDe()` in `packages/ui/src/lana.ts` derives it from the piece name (negra → negro-lana, nogal, pardo, gris claro, gris/oveja, crudo). Otherwise it picks a stable wool from the id. `estiloLana()` sets `--lana`, `--lana-2` and `--letra`. It is the only place to change once the panel can choose the wool.
 
 ## Typography
 
@@ -293,6 +315,9 @@ The painted sign bar. Sticky, `verde`, 64px tall. Brand in the slab (clamp(1.15r
 - **Claro:** `cal` fill, `verde-hondo` text, for use on green boards.
 - **Borde:** transparent with a 2px inset `verde` outline and `verde-hondo` text; hover fills `verde` with `cal` text. For secondary actions on cal.
 - **Focus:** 3px `almagre` outline, 3px offset, everywhere.
+
+### Pedir directo (while online sales are off)
+While the cart is hidden, the tabla's almagre action is **Pedir esta pieza** (**Preguntar si la vuelven a tejer** when sold out). It opens WhatsApp with the message ready if the store settings have a number; otherwise it opens `/contacto?pieza=…` with the subject and message pre-filled. On phones, a fixed green bar with name, price and the same action slides up once the tabla's button has scrolled away.
 
 ### La tabla (signature board)
 The painted price board: `verde` fill, `cal` text, `tabla` padding, 14px vertical gap. Holds, in order: piece name (display), "Tejida en telar por …" with the weaver linked, painted price (+ struck compare-at), IVA/shipping note, stock line with a 10px square dot (`verde-claro` available, `aviso` when 3 or fewer), the action button, and a "Ver la pieza completa" link. On the ficha it also holds wool swatches, quantity stepper and guarantees. Sticky at 88px on desktop; `aria-live="polite"` on inicio.

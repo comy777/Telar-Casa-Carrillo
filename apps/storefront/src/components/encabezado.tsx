@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Icono } from "@telar/ui";
+import { Icono, SelectorTema } from "@telar/ui";
 // Carrito oculto por ahora: descomentar para volver a vender en línea.
 // import { useCarrito } from "@/features/cart/cart-context";
 import { useSesion } from "@/features/auth/session-context";
@@ -57,6 +57,7 @@ export function Encabezado({ nombre, enlaces }: { nombre: string; enlaces: Enlac
           </button>
         ) : null}
         */}
+        <SelectorTema />
         <button
           type="button"
           className="menu-boton"

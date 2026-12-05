@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Alfa_Slab_One, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
+import Script from "next/script";
+import { SCRIPT_TEMA } from "@telar/ui";
 import { Providers } from "./providers";
 import { Encabezado } from "@/components/encabezado";
 import { Pie } from "@/components/pie";
@@ -26,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#1e5a3c" };
+export const viewport: Viewport = { themeColor: "#1e5a3c", colorScheme: "light dark" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [categorias, ajustes, paginas, rutas] = await Promise.all([
@@ -47,8 +49,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     enlaces.unshift({ href: catalogo.path, texto: catalogo.label });
   }
   return (
-    <html lang="es-CO" className={`${alfa.variable} ${hanken.variable}`}>
+    // suppressHydrationWarning: el script de tema marca data-theme en <html> antes de hidratar.
+    <html lang="es-CO" className={`${alfa.variable} ${hanken.variable}`} suppressHydrationWarning>
       <body>
+        <Script id="tema" strategy="beforeInteractive">
+          {SCRIPT_TEMA}
+        </Script>
         <a href="#contenido" className="saltar">
           Saltar al contenido
         </a>

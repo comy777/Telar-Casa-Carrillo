@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { EstadoVacio } from "@telar/ui";
+import { EstadoVacio, estiloLanaIndice } from "@telar/ui";
 import { getCategories } from "@/lib/catalog";
 
 export const revalidate = 120;
@@ -23,8 +23,8 @@ export default async function Categorias() {
         <EstadoVacio titulo="Aún no hay categorías publicadas" />
       ) : (
         <div className="letreros letreros-pagina">
-          {categorias.map((c) => (
-            <Link key={c.id} className="letrero-cat" href={`/categorias/${c.slug}`}>
+          {categorias.map((c, i) => (
+            <Link key={c.id} className="letrero-cat" href={`/categorias/${c.slug}`} style={estiloLanaIndice(i)}>
               {c.imageUrl ? <Image className="foto-cat" src={c.imageUrl} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" /> : null}
               <span className="placa">
                 <strong>{c.name}</strong>
