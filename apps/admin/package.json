@@ -14,6 +14,7 @@
     "@tanstack/react-query": "5.106.1",
     "@telar/api-client": "*",
     "@telar/ui": "*",
+    "modern-web-guidance": "^1.0.3",
     "next": "16.4.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",

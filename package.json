@@ -32,9 +32,9 @@
     "format": "prettier --write ."
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
     "@eslint/js": "^10.0.0",
     "@playwright/test": "1.65.0",
-    "@axe-core/playwright": "^4.10.0",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "^14.6.0",
@@ -50,5 +50,8 @@
     "typescript": "5.9.3",
     "typescript-eslint": "^8.40.0",
     "vitest": "5.1.0"
+  },
+  "dependencies": {
+    "modern-web-guidance": "^1.0.3"
   }
 }
