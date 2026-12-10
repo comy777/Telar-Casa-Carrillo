@@ -21,6 +21,8 @@ const csp = [
 const config: NextConfig = {
   transpilePackages: ["@telar/ui", "@telar/api-client"],
   poweredByHeader: false,
+  // La imagen Docker (apps/storefront/Dockerfile) construye con NEXT_OUTPUT=standalone.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   images: {
     remotePatterns: [
       new URL("https://res.cloudinary.com/**"),

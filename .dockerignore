@@ -1,0 +1,22 @@
+# Contexto de las imágenes de apps/storefront y apps/admin (se construyen desde la raíz).
+.git
+**/node_modules
+**/.next
+**/out
+**/*.tsbuildinfo
+**/next-env.d.ts
+coverage
+playwright-report
+test-results
+e2e
+prototype
+.claude
+.impeccable
+.github
+**/Dockerfile
+.dockerignore
+
+# Nunca meter secretos locales en la imagen.
+**/.env
+**/.env.local
+**/.env.*.local
