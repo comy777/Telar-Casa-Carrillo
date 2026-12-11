@@ -7,6 +7,8 @@
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+# Misma versión de npm que generó package-lock.json (la npm 10 de node:22 resuelve distinto).
+RUN npm install -g npm@11.20.0
 
 # Primero solo los manifiestos, para que la capa de dependencias se reutilice.
 COPY package.json package-lock.json ./
