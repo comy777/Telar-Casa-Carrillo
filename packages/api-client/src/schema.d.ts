@@ -1957,6 +1957,60 @@ export interface paths {
         patch: operations["AdminQuotesController_update_v1"];
         trace?: never;
     };
+    "/api/v1/printing/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Solicitud de cotización de una impresión 3D hecha a partir de una imagen
+         * @description multipart/form-data con la imagen en `file`. Avisa a la tienda y envía una confirmación a quien la pide. Errores 422 con code: CONSENT_REQUIRED, INVALID_EMAIL, INVALID_FIELD, INVALID_COLOR, INVALID_DIMENSION, INVALID_PRINT_MODE, INVALID_MATERIAL, IMAGE_EMPTY, IMAGE_TOO_LARGE, UNSUPPORTED_IMAGE_TYPE. 413 si la imagen supera 5 MB.
+         */
+        post: operations["PublicPrintingController_requestQuote_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/print-quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Solicitudes de impresión 3D, más recientes primero */
+        get: operations["AdminPrintQuotesController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/print-quotes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminPrintQuotesController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Cambia el estado o las notas internas */
+        patch: operations["AdminPrintQuotesController_update_v1"];
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -3762,6 +3816,75 @@ export interface components {
             pageSize: number;
         };
         UpdateQuoteDto: {
+            status?: components["schemas"]["QuoteStatus"];
+            adminNotes?: string | null;
+        };
+        /** @enum {string} */
+        PrintMode: "LITHOPHANE" | "RELIEF" | "SILHOUETTE";
+        /** @enum {string} */
+        PrintMaterial: "PLA" | "PETG" | "RESIN";
+        CreatePrintQuoteDto: {
+            name: string;
+            /** @example ana@correo.com */
+            email: string;
+            phone: string;
+            mode: components["schemas"]["PrintMode"];
+            material: components["schemas"]["PrintMaterial"];
+            /** @example #f4efe6 */
+            color: string;
+            /** @description mm */
+            widthMm: number;
+            /** @description mm */
+            heightMm: number;
+            /** @description Altura máxima del relieve sobre la base, en mm (un decimal) */
+            depthMm: number;
+            /**
+             * @description Los tonos claros quedan arriba
+             * @default false
+             */
+            invert: boolean;
+            quantity: number;
+            message?: string;
+            /** @description Debe ser true: aceptación del tratamiento de datos (Ley 1581). Si no, CONSENT_REQUIRED */
+            acceptPrivacy: boolean;
+            /**
+             * Format: binary
+             * @description Imagen de la pieza: JPEG, PNG o WebP, máx. 5 MB
+             */
+            file: string;
+        };
+        PrintQuoteResponse: {
+            id: string;
+            name: string;
+            email: string;
+            phone: string;
+            mode: components["schemas"]["PrintMode"];
+            material: components["schemas"]["PrintMaterial"];
+            /** @example #f4efe6 */
+            color: string;
+            widthMm: number;
+            heightMm: number;
+            depthMm: number;
+            /** @description Grosor de la base bajo el relieve, en mm */
+            baseMm: number;
+            invert: boolean;
+            quantity: number;
+            message: string | null;
+            imageUrl: string;
+            status: components["schemas"]["QuoteStatus"];
+            adminNotes: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PrintQuotePage: {
+            items: components["schemas"]["PrintQuoteResponse"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        UpdatePrintQuoteDto: {
             status?: components["schemas"]["QuoteStatus"];
             adminNotes?: string | null;
         };
@@ -7127,6 +7250,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuoteRequestResponse"];
+                };
+            };
+        };
+    };
+    PublicPrintingController_requestQuote_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["CreatePrintQuoteDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedResponse"];
+                };
+            };
+        };
+    };
+    AdminPrintQuotesController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["QuoteStatus"];
+                mode?: components["schemas"]["PrintMode"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintQuotePage"];
+                };
+            };
+        };
+    };
+    AdminPrintQuotesController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintQuoteResponse"];
+                };
+            };
+        };
+    };
+    AdminPrintQuotesController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePrintQuoteDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintQuoteResponse"];
                 };
             };
         };

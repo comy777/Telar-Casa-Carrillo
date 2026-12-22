@@ -54,6 +54,10 @@ const GRUPOS: Array<{ titulo: string; enlaces: Enlace[] }> = [
     ],
   },
   {
+    titulo: "Impresión 3D",
+    enlaces: [{ href: "/impresiones", texto: "Solicitudes", permiso: "quotes:read" }],
+  },
+  {
     titulo: "Administración",
     enlaces: [
       { href: "/clientes", texto: "Clientes y usuarios", permiso: "users:read" },

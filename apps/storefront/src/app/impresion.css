@@ -1,0 +1,99 @@
+/*
+ * Impresión 3D: la pieza a la izquierda, sobre su mesa, y la boleta de ajustes a la derecha.
+ * Reusa la boleta y las tablas de tipo de «Visítanos»; el rojo sigue siendo solo para pedir.
+ */
+@layer components {
+  /* ---- Portada: qué es y los tres pasos ---- */
+  .impresion-portada { padding-bottom: clamp(32px, 5vw, 64px); }
+  .impresion-intro { font-size: clamp(1.05rem, 1.4vw, 1.2rem); max-width: 62ch; }
+  .impresion-pasos {
+    list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 2vw, 24px); margin-top: clamp(24px, 3vw, 40px);
+  }
+  .impresion-pasos li { display: grid; gap: 6px; align-content: start; }
+  .impresion-pasos strong { font-family: var(--display); font-weight: 400; font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.05; }
+  .impresion-pasos span:last-child { color: var(--tinta-suave); max-width: 40ch; }
+  .impresion-paso-numero {
+    display: grid; place-items: center; width: 40px; height: 40px;
+    background: var(--verde); color: var(--cal); font-family: var(--display); font-size: 1.2rem;
+  }
+  @media (max-width: 760px) { .impresion-pasos { grid-template-columns: 1fr; } }
+
+  /* ---- El taller: vista 3D fija mientras se ajusta la boleta ---- */
+  .impresion-taller { background: var(--suelo-sombra); }
+  .impresion {
+    display: grid; grid-template-columns: minmax(0, 6fr) minmax(320px, 5fr);
+    gap: clamp(20px, 4vw, 56px); align-items: start;
+  }
+  .impresion-vista { position: sticky; top: 96px; display: grid; gap: 14px; }
+  @media (max-width: 900px) {
+    .impresion { grid-template-columns: 1fr; }
+    .impresion-vista { position: static; }
+  }
+
+  /* ---- Visor ---- */
+  .visor { margin: 0; display: grid; background: var(--papel); box-shadow: inset 0 6px 0 var(--verde); }
+  .visor canvas {
+    display: block; width: 100%; aspect-ratio: 4 / 3;
+    background: radial-gradient(circle at 50% 38%, var(--papel), var(--suelo-sombra) 75%);
+    touch-action: none; cursor: grab;
+  }
+  .visor canvas:active { cursor: grabbing; }
+  .visor canvas:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; }
+  /* A contraluz el cuarto se apaga y solo brilla la lámina. */
+  .visor-contraluz canvas { background: radial-gradient(circle at 50% 45%, #3a2e22, #0f0d0b 70%); }
+  .visor-barra {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 10px 12px; border-top: 2px solid var(--borde);
+  }
+  .visor-medidas { font-family: var(--display); font-size: 1.1rem; font-feature-settings: "tnum"; }
+  .visor-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .visor-cargando, .visor-sin-3d {
+    aspect-ratio: 4 / 3; place-items: center; padding: 24px; text-align: center; color: var(--tinta-suave);
+  }
+  .visor-sin-3d p { max-width: 40ch; }
+
+  /* ---- Carga de la imagen: grande al empezar, una franja cuando ya hay imagen ---- */
+  .carga {
+    display: flex; align-items: center; gap: 16px; padding: 16px;
+    background: var(--papel); border: 2px dashed var(--borde);
+  }
+  .carga:not(.carga-lista) {
+    aspect-ratio: 4 / 3; flex-direction: column; justify-content: center; text-align: center;
+    box-shadow: inset 0 6px 0 var(--verde);
+  }
+  .carga-encima { border-color: var(--trazo); background: var(--info-fondo); }
+  .carga-texto { display: grid; gap: 6px; justify-items: start; min-width: 0; }
+  .carga:not(.carga-lista) .carga-texto { justify-items: center; max-width: 36ch; }
+  .carga-texto .campo-ayuda { overflow-wrap: anywhere; }
+  .carga-boton {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; cursor: pointer;
+    background: var(--verde); color: var(--cal); font-weight: 700;
+  }
+  .carga-boton:hover { background: var(--verde-hondo); }
+  .carga-texto:has(input:focus-visible) .carga-boton { outline: 3px solid var(--foco); outline-offset: 3px; }
+  .carga-texto:has(input:disabled) .carga-boton { opacity: 0.7; cursor: progress; }
+  .carga-miniatura { width: 72px; height: 72px; object-fit: cover; flex: none; box-shadow: inset 0 0 0 2px var(--borde); }
+
+  /* ---- Ajustes ---- */
+  .impresion-ajustes fieldset:disabled { opacity: 0.5; }
+  .grupo-ajustes { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .grupo-ajustes legend { font-weight: 700; font-size: 1rem; margin-bottom: 10px; padding: 0; }
+  .impresion .tipos { grid-template-columns: 1fr; }
+  @media (min-width: 1200px) { .impresion .tipos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 900px) and (min-width: 601px) { .impresion .tipos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .impresion .campo-corto { max-width: 160px; }
+
+  .deslizador label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .deslizador output { font-family: var(--display); font-weight: 400; font-size: 1.1rem; font-feature-settings: "tnum"; }
+  .deslizador input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--trazo); cursor: pointer; }
+
+  .colores { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .color-muestra { position: relative; width: 44px; height: 44px; cursor: pointer; }
+  .color-muestra input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .color-muestra span[aria-hidden] { display: block; width: 100%; height: 100%; box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.18); }
+  .color-muestra:has(input:checked) span[aria-hidden] { outline: 3px solid var(--trazo); outline-offset: 3px; }
+  .color-muestra:has(input:focus-visible) span[aria-hidden] { outline: 3px solid var(--foco); outline-offset: 3px; }
+  .color-otro { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; cursor: pointer; }
+  .color-otro input { width: 44px; height: 44px; padding: 0; border: 2px solid var(--borde); background: none; cursor: pointer; }
+}

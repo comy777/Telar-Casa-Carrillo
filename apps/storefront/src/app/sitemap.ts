@@ -14,6 +14,7 @@ const PAGINAS_FIJAS = [
   "/preguntas-frecuentes",
   "/contacto",
   "/visitanos",
+  "/impresion-3d",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

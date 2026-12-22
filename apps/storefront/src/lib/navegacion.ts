@@ -15,6 +15,7 @@ export type ClaveRuta =
   | "categorias"
   | "artesanos"
   | "visitanos"
+  | "impresion-3d"
   | "carrito"
   | "checkout"
   | "pedido"
@@ -35,6 +36,7 @@ export const RUTAS_POR_DEFECTO: Ruta[] = [
   { key: "categorias", path: "/categorias", label: "Categorías", isEnabled: true, showInHeader: true, footerGroup: "SHOP", sortOrder: 20 },
   { key: "artesanos", path: "/artesanos", label: "La familia", isEnabled: true, showInHeader: true, footerGroup: "SHOP", sortOrder: 30 },
   { key: "visitanos", path: "/visitanos", label: "Visítanos", isEnabled: true, showInHeader: true, footerGroup: "SHOP", sortOrder: 35 },
+  { key: "impresion-3d", path: "/impresion-3d", label: "Impresión 3D", isEnabled: true, showInHeader: true, footerGroup: "SHOP", sortOrder: 37 },
   { key: "carrito", path: "/carrito", label: "Carrito", isEnabled: true, showInHeader: false, footerGroup: null, sortOrder: 40 },
   { key: "checkout", path: "/checkout", label: "Finalizar compra", isEnabled: true, showInHeader: false, footerGroup: null, sortOrder: 50 },
   { key: "pedido", path: "/pedido", label: "Pedido de invitado", isEnabled: true, showInHeader: false, footerGroup: null, sortOrder: 60 },

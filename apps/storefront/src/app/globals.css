@@ -4,6 +4,7 @@
 @import "@telar/ui/extras.css";
 @import "./tienda.css";
 @import "./lugar.css";
+@import "./impresion.css";
 @import "./movimiento.css";
 
 @source "../../../../packages/ui/src";
