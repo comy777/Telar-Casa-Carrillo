@@ -11,7 +11,7 @@ export const revalidate = 120;
 export const metadata: Metadata = {
   title: "Impresión 3D",
   description:
-    "Sube una imagen, mírala en 3D mientras eliges medidas, material y color, y pide la cotización de tu pieza impresa: litofanías, relieves y siluetas.",
+    "Sube una imagen, elige medidas, material y color, y pide la cotización de tu pieza impresa: litofanías, relieves, siluetas y figuras 3D.",
   alternates: { canonical: "/impresion-3d" },
 };
 
@@ -21,8 +21,8 @@ const PASOS = [
     texto: "Una foto, un logo o un dibujo. Nada sale de tu equipo hasta que envías la solicitud.",
   },
   {
-    titulo: "Ajústala en 3D",
-    texto: "Gírala, cambia el tipo de pieza, las medidas y el color, y mira el resultado al instante.",
+    titulo: "Elige tu pieza",
+    texto: "El tipo de pieza, las medidas, el material y el color.",
   },
   {
     titulo: "Pide la cotización",
@@ -44,7 +44,7 @@ export default async function Impresion3D() {
             Tu imagen, impresa en 3D
           </h1>
           <p className="impresion-intro">
-            Convierte una foto en una litofanía que se ilumina a contraluz, o un logo en una placa con relieve. Ves la pieza en 3D antes de pedirla.
+            Convierte una foto en una litofanía que se ilumina a contraluz, un logo en una placa con relieve, o un personaje en una figura.
           </p>
           <ol className="impresion-pasos">
             {PASOS.map((p, i) => (

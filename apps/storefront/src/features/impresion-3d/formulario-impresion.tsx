@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -11,22 +10,14 @@ import { Aviso, Boton, Campo, CampoSelect, CampoTexto, Casilla, cx } from "@tela
 import { API_URL } from "@/lib/env";
 import { aplicarErrorApi } from "@/lib/formularios";
 import { ImagenNoValida, leerImagen, TIPOS_IMAGEN, type ImagenLeida } from "./imagen";
-import { LADO_MAX_MM, LADO_MIN_MM, ladoMayorMinimo, medidas, type ModoPlaca } from "./relieve";
-
-const Visor3D = dynamic(() => import("./visor-3d"), {
-  ssr: false,
-  loading: () => (
-    <div className="visor visor-cargando" aria-busy="true">
-      <span>Preparando la vista 3D…</span>
-    </div>
-  ),
-});
+import { LADO_MAX_MM, LADO_MIN_MM, ladoMayorMinimo, medidas } from "./medidas";
 
 type Modo = Schema<"PrintMode">;
+type ModoPlaca = Exclude<Modo, "FIGURINE">;
 type Material = Schema<"PrintMaterial">;
 type Envio = Omit<Schema<"CreatePrintQuoteDto">, "file">;
 
-/** Las placas llevan relieve y se ven en 3D al instante; la figura la diseña la familia (relieve: null). */
+/** Las placas llevan medidas y relieve; la figura la diseña la familia (relieve: null). */
 const MODOS: Array<{
   valor: Modo;
   titulo: string;
@@ -140,9 +131,9 @@ export function FormularioImpresion() {
     resolver: zodResolver(esquema),
     defaultValues: VALORES_INICIALES,
   });
-  const [modo, color, ladoMm, relieveMm, invertir, alturaFiguraMm] = useWatch({
+  const [modo, color, ladoMm, relieveMm, alturaFiguraMm] = useWatch({
     control,
-    name: ["mode", "color", "ladoMm", "relieveMm", "invert", "alturaFiguraMm"],
+    name: ["mode", "color", "ladoMm", "relieveMm", "alturaFiguraMm"],
   });
   const e = formState.errors;
 
@@ -239,29 +230,17 @@ export function FormularioImpresion() {
       })}
     >
       <div className="impresion-vista">
-        {imagen && !placa ? (
-          <figure className="visor visor-figura">
-            {/* eslint-disable-next-line @next/next/no-img-element -- imagen local (blob:) */}
-            <img src={imagen.vista} alt="La imagen de la que la familia diseñará tu figura" />
-            <figcaption className="visor-barra">
-              <span className="visor-medidas">{mm(alturaFiguraMm)} mm de alto</span>
-              <span>La familia diseña el modelo 3D a partir de esta imagen.</span>
+        {imagen ? (
+          <figure className="vista-imagen">
+            {/* eslint-disable-next-line @next/next/no-img-element -- imagen local (blob:), no pasa por el optimizador de Next */}
+            <img src={imagen.vista} alt="La imagen que enviarás con tu solicitud" />
+            <figcaption className="vista-barra">
+              <span className="vista-medidas">
+                {placa && medida ? `${modoDe(modo).titulo} de ${medida.anchoMm} × ${medida.altoMm} mm` : `${mm(alturaFiguraMm)} mm de alto`}
+              </span>
+              <span>{placa ? "La familia prepara la pieza a partir de esta imagen." : "La familia diseña el modelo 3D a partir de esta imagen."}</span>
             </figcaption>
           </figure>
-        ) : null}
-        {imagen && medida && placa ? (
-          <Visor3D
-            mapa={imagen.mapa}
-            parametros={{
-              modo,
-              anchoMm: medida.anchoMm,
-              altoMm: medida.altoMm,
-              relieveMm,
-              invertir,
-            }}
-            color={color}
-            descripcion={`${modoDe(modo).titulo} de ${medida.anchoMm} × ${medida.altoMm} mm`}
-          />
         ) : null}
         <CargaImagen imagen={imagen} leyendo={leyendo} error={errorImagen} onArchivo={elegirArchivo} />
       </div>
@@ -391,7 +370,7 @@ export function FormularioImpresion() {
         <Boton type="submit" variante="accion" cargando={formState.isSubmitting} disabled={!imagen}>
           Pedir cotización
         </Boton>
-        {!imagen ? <p className="campo-ayuda">Sube tu imagen para ajustar la pieza y pedir la cotización.</p> : null}
+        {!imagen ? <p className="campo-ayuda">Sube tu imagen para elegir la pieza y pedir la cotización.</p> : null}
       </div>
     </form>
   );
@@ -426,11 +405,6 @@ function CargaImagen({
         onArchivo(ev.dataTransfer.files[0]);
       }}
     >
-      {imagen ? (
-        // Miniatura local (blob:), no pasa por el optimizador de imágenes de Next.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="carga-miniatura" src={imagen.vista} alt="Tu imagen original" />
-      ) : null}
       <div className="carga-texto">
         <label htmlFor={id} className="carga-boton">
           {leyendo ? "Leyendo la imagen…" : imagen ? "Cambiar imagen" : "Sube tu imagen"}
@@ -472,7 +446,7 @@ interface PropsDeslizador {
   ayuda?: string;
 }
 
-/** Deslizador controlado: el valor vive en el formulario y la vista 3D lo sigue al instante. */
+/** Deslizador controlado: el valor vive en el formulario y las medidas lo siguen al instante. */
 function Deslizador({ etiqueta, valor, texto, onCambio, ayuda, ...limites }: PropsDeslizador) {
   const inputId = useId();
   return (
