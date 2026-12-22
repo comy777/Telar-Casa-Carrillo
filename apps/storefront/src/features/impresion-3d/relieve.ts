@@ -7,7 +7,8 @@
  */
 import type { Schema } from "@telar/api-client";
 
-export type ModoPieza = Schema<"PrintMode">;
+/** Las placas que salen directo de la imagen. La figura (FIGURINE) la diseña la familia: no pasa por aquí. */
+export type ModoPlaca = Exclude<Schema<"PrintMode">, "FIGURINE">;
 
 /** Tonos de la imagen, fila por fila: 0 es negro y 1 es blanco (o transparente). */
 export interface MapaTonos {
@@ -17,7 +18,7 @@ export interface MapaTonos {
 }
 
 export interface Parametros {
-  modo: ModoPieza;
+  modo: ModoPlaca;
   anchoMm: number;
   altoMm: number;
   /** Altura máxima del relieve sobre la base. */
@@ -31,7 +32,7 @@ export interface Parametros {
  * la luz pase sin que se rompa; el relieve y la silueta, una placa firme que los sostenga.
  * Son los mismos de PRINT_BASE_MM en el backend, que los usa al cotizar: si cambian, van juntos.
  */
-export const BASE_MM: Record<ModoPieza, number> = {
+export const BASE_MM: Record<ModoPlaca, number> = {
   LITHOPHANE: 0.8,
   RELIEF: 2,
   SILHOUETTE: 1.5,
@@ -87,7 +88,7 @@ export function suavizar(mapa: MapaTonos): MapaTonos {
  * Cuánto se levanta cada punto, de 0 (solo base) a 1 (relieve completo). Por defecto lo oscuro
  * sube: en la litofanía, más material es más sombra a contraluz.
  */
-export function elevaciones(mapa: MapaTonos, modo: ModoPieza, invertir: boolean): Float32Array {
+export function elevaciones(mapa: MapaTonos, modo: ModoPlaca, invertir: boolean): Float32Array {
   const salida = new Float32Array(mapa.luz.length);
   for (let i = 0; i < salida.length; i++) {
     const oscuridad = invertir ? mapa.luz[i]! : 1 - mapa.luz[i]!;

@@ -3820,7 +3820,7 @@ export interface components {
             adminNotes?: string | null;
         };
         /** @enum {string} */
-        PrintMode: "LITHOPHANE" | "RELIEF" | "SILHOUETTE";
+        PrintMode: "LITHOPHANE" | "RELIEF" | "SILHOUETTE" | "FIGURINE";
         /** @enum {string} */
         PrintMaterial: "PLA" | "PETG" | "RESIN";
         CreatePrintQuoteDto: {
@@ -3832,12 +3832,12 @@ export interface components {
             material: components["schemas"]["PrintMaterial"];
             /** @example #f4efe6 */
             color: string;
-            /** @description mm */
-            widthMm: number;
-            /** @description mm */
+            /** @description Ancho en mm. Obligatorio en las placas; en FIGURINE se ignora */
+            widthMm?: number;
+            /** @description Alto de la placa o altura de la figura, en mm */
             heightMm: number;
-            /** @description Altura máxima del relieve sobre la base, en mm (un decimal) */
-            depthMm: number;
+            /** @description Altura máxima del relieve sobre la base, en mm (un decimal). Obligatoria en las placas; en FIGURINE se ignora */
+            depthMm?: number;
             /**
              * @description Los tonos claros quedan arriba
              * @default false
@@ -3862,11 +3862,13 @@ export interface components {
             material: components["schemas"]["PrintMaterial"];
             /** @example #f4efe6 */
             color: string;
-            widthMm: number;
+            /** @description Solo placas */
+            widthMm: number | null;
             heightMm: number;
-            depthMm: number;
-            /** @description Grosor de la base bajo el relieve, en mm */
-            baseMm: number;
+            /** @description Solo placas */
+            depthMm: number | null;
+            /** @description Solo placas: grosor de la base bajo el relieve, en mm */
+            baseMm: number | null;
             invert: boolean;
             quantity: number;
             message: string | null;

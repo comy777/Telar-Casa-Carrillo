@@ -11,7 +11,7 @@ import { Aviso, Boton, Campo, CampoSelect, CampoTexto, Casilla, cx } from "@tela
 import { API_URL } from "@/lib/env";
 import { aplicarErrorApi } from "@/lib/formularios";
 import { ImagenNoValida, leerImagen, TIPOS_IMAGEN, type ImagenLeida } from "./imagen";
-import { LADO_MAX_MM, ladoMayorMinimo, medidas, type ModoPieza } from "./relieve";
+import { LADO_MAX_MM, LADO_MIN_MM, ladoMayorMinimo, medidas, type ModoPlaca } from "./relieve";
 
 const Visor3D = dynamic(() => import("./visor-3d"), {
   ssr: false,
@@ -22,14 +22,16 @@ const Visor3D = dynamic(() => import("./visor-3d"), {
   ),
 });
 
+type Modo = Schema<"PrintMode">;
 type Material = Schema<"PrintMaterial">;
 type Envio = Omit<Schema<"CreatePrintQuoteDto">, "file">;
 
+/** Las placas llevan relieve y se ven en 3D al instante; la figura la diseña la familia (relieve: null). */
 const MODOS: Array<{
-  valor: ModoPieza;
+  valor: Modo;
   titulo: string;
   texto: string;
-  relieve: { inicial: number; max: number };
+  relieve: { inicial: number; max: number } | null;
 }> = [
   {
     valor: "LITHOPHANE",
@@ -49,8 +51,17 @@ const MODOS: Array<{
     texto: "Solo la forma, a dos alturas. Para logos, firmas y dibujos de líneas.",
     relieve: { inicial: 2, max: 10 },
   },
+  {
+    valor: "FIGURINE",
+    titulo: "Figura 3D",
+    texto: "Una figurilla del personaje de tu imagen. La familia diseña el modelo y te lo presenta.",
+    relieve: null,
+  },
 ];
-const modoDe = (valor: ModoPieza) => MODOS.find((m) => m.valor === valor)!;
+const modoDe = (valor: Modo) => MODOS.find((m) => m.valor === valor)!;
+const esPlaca = (modo: Modo): modo is ModoPlaca => modo !== "FIGURINE";
+
+const MENSAJE_FIGURA = "Pronto nos contactaremos contigo para presentarte el diseño 3D y el costo.";
 
 const MATERIALES: Array<{ valor: Material; texto: string }> = [
   { valor: "PLA", texto: "PLA: rígido y económico, el de las litofanías" },
@@ -68,14 +79,16 @@ const COLORES = [
 ];
 
 const LADO_INICIAL_MM = 120;
+const ALTURA_FIGURA_INICIAL_MM = 150;
 const RELIEVE_MIN_MM = 0.5;
 
 const esquema = z.object({
-  mode: z.enum(["LITHOPHANE", "RELIEF", "SILHOUETTE"]),
+  mode: z.enum(["LITHOPHANE", "RELIEF", "SILHOUETTE", "FIGURINE"]),
   material: z.enum(["PLA", "PETG", "RESIN"]),
   color: z.string().regex(/^#[0-9a-f]{6}$/i, "Elige un color"),
   ladoMm: z.number({ message: "Escribe la medida en milímetros" }).int("Usa milímetros enteros").max(LADO_MAX_MM, `Hasta ${LADO_MAX_MM} mm`),
   relieveMm: z.number().min(RELIEVE_MIN_MM).max(10),
+  alturaFiguraMm: z.number().int().min(LADO_MIN_MM).max(LADO_MAX_MM),
   invert: z.boolean(),
   quantity: z.number({ message: "¿Cuántas piezas?" }).int("Escribe un número entero").min(1, "Al menos una").max(100, "Hasta 100; para más, escríbenos"),
   name: z.string().trim().min(2, "Escribe tu nombre").max(120),
@@ -95,7 +108,8 @@ const VALORES_INICIALES: Partial<Datos> = {
   material: "PLA",
   color: COLORES[0]!.valor,
   ladoMm: LADO_INICIAL_MM,
-  relieveMm: modoDe("LITHOPHANE").relieve.inicial,
+  relieveMm: modoDe("LITHOPHANE").relieve!.inicial,
+  alturaFiguraMm: ALTURA_FIGURA_INICIAL_MM,
   invert: false,
   quantity: 1,
 };
@@ -113,7 +127,7 @@ export function FormularioImpresion() {
   const [leyendo, setLeyendo] = useState(false);
   const [errorImagen, setErrorImagen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [enviada, setEnviada] = useState<string | null>(null);
+  const [enviada, setEnviada] = useState<{ nombre: string; figura: boolean } | null>(null);
   const {
     register,
     control,
@@ -126,9 +140,9 @@ export function FormularioImpresion() {
     resolver: zodResolver(esquema),
     defaultValues: VALORES_INICIALES,
   });
-  const [modo, color, ladoMm, relieveMm, invertir] = useWatch({
+  const [modo, color, ladoMm, relieveMm, invertir, alturaFiguraMm] = useWatch({
     control,
-    name: ["mode", "color", "ladoMm", "relieveMm", "invert"],
+    name: ["mode", "color", "ladoMm", "relieveMm", "invert", "alturaFiguraMm"],
   });
   const e = formState.errors;
 
@@ -159,8 +173,9 @@ export function FormularioImpresion() {
       <div className="boleta-ok" role="status" tabIndex={-1} ref={(el) => el?.focus()}>
         <h3>Recibimos tu solicitud</h3>
         <p>
-          {enviada}, ya le llegó a la familia tu imagen con los detalles de la pieza. Te enviamos una copia al correo y te contactamos al celular que dejaste
-          con la cotización.
+          {enviada.figura
+            ? `${enviada.nombre}, ya le llegó a la familia tu imagen. ${MENSAJE_FIGURA}`
+            : `${enviada.nombre}, ya le llegó a la familia tu imagen con los detalles de la pieza. Te enviamos una copia al correo y te contactamos al celular que dejaste con la cotización.`}
         </p>
         <Boton
           variante="claro"
@@ -180,6 +195,7 @@ export function FormularioImpresion() {
   const lado = Number.isFinite(ladoMm) ? Math.min(LADO_MAX_MM, Math.max(minimo, ladoMm)) : minimo;
   const medida = imagen ? medidas(imagen.anchoPx, imagen.altoPx, lado) : null;
   const relieve = modoDe(modo).relieve;
+  const placa = esPlaca(modo);
 
   return (
     <form
@@ -191,6 +207,10 @@ export function FormularioImpresion() {
           setErrorImagen("Sube la imagen que quieres imprimir.");
           return;
         }
+        // La figura solo lleva su altura: el ancho, el relieve y la inversión salen del diseño.
+        const pieza: Pick<Envio, "widthMm" | "heightMm" | "depthMm" | "invert"> = esPlaca(d.mode)
+          ? { widthMm: medida.anchoMm, heightMm: medida.altoMm, depthMm: d.relieveMm, invert: d.invert }
+          : { heightMm: d.alturaFiguraMm, invert: false };
         const envio: Envio = {
           name: d.name,
           email: d.email,
@@ -198,10 +218,7 @@ export function FormularioImpresion() {
           mode: d.mode,
           material: d.material,
           color: d.color.toLowerCase(),
-          widthMm: medida.anchoMm,
-          heightMm: medida.altoMm,
-          depthMm: d.relieveMm,
-          invert: d.invert,
+          ...pieza,
           quantity: d.quantity,
           ...(d.message ? { message: d.message } : {}),
           acceptPrivacy: true,
@@ -215,14 +232,24 @@ export function FormularioImpresion() {
             body: datos,
           });
           if (!res.ok) throw await toApiError(res);
-          setEnviada(d.name.split(" ")[0] ?? d.name);
+          setEnviada({ nombre: d.name.split(" ")[0] ?? d.name, figura: !esPlaca(d.mode) });
         } catch (err) {
           setError(aplicarErrorApi(err, setCampo, [...CAMPOS], "No pudimos enviar tu solicitud. Intenta de nuevo en un momento."));
         }
       })}
     >
       <div className="impresion-vista">
-        {imagen && medida ? (
+        {imagen && !placa ? (
+          <figure className="visor visor-figura">
+            {/* eslint-disable-next-line @next/next/no-img-element -- imagen local (blob:) */}
+            <img src={imagen.vista} alt="La imagen de la que la familia diseñará tu figura" />
+            <figcaption className="visor-barra">
+              <span className="visor-medidas">{mm(alturaFiguraMm)} mm de alto</span>
+              <span>La familia diseña el modelo 3D a partir de esta imagen.</span>
+            </figcaption>
+          </figure>
+        ) : null}
+        {imagen && medida && placa ? (
           <Visor3D
             mapa={imagen.mapa}
             parametros={{
@@ -251,7 +278,9 @@ export function FormularioImpresion() {
                   type="radio"
                   value={m.valor}
                   {...register("mode", {
-                    onChange: () => setValue("relieveMm", m.relieve.inicial),
+                    onChange: () => {
+                      if (m.relieve) setValue("relieveMm", m.relieve.inicial);
+                    },
                   })}
                 />
                 <strong>{m.titulo}</strong>
@@ -261,7 +290,24 @@ export function FormularioImpresion() {
           </div>
         </fieldset>
 
-        <fieldset className="grupo-ajustes" disabled={!imagen}>
+        {placa ? null : (
+          <fieldset className="grupo-ajustes" disabled={!imagen}>
+            <legend>Medidas</legend>
+            <Deslizador
+              etiqueta="Altura de la figura"
+              valor={alturaFiguraMm}
+              texto={`${mm(alturaFiguraMm)} mm`}
+              min={LADO_MIN_MM}
+              max={LADO_MAX_MM}
+              step={5}
+              onCambio={(v) => setValue("alturaFiguraMm", v)}
+              ayuda="Aproximada: el ancho y la pose los define el diseño."
+            />
+            <p className="campo-ayuda">{MENSAJE_FIGURA}</p>
+          </fieldset>
+        )}
+
+        <fieldset className="grupo-ajustes" disabled={!imagen} hidden={!placa}>
           <legend>Medidas</legend>
           <Deslizador
             etiqueta="Lado más largo"
@@ -278,7 +324,7 @@ export function FormularioImpresion() {
             valor={relieveMm}
             texto={`${mm(relieveMm)} mm`}
             min={RELIEVE_MIN_MM}
-            max={relieve.max}
+            max={relieve?.max ?? 10}
             step={0.1}
             onCambio={(v) => setValue("relieveMm", v)}
             ayuda={

@@ -16,10 +16,18 @@ type Modo = Solicitud["mode"];
 
 const ESTADOS: Record<Estado, string> = { NEW: "Nueva", IN_PROGRESS: "En contacto", QUOTED: "Cotizada", CLOSED: "Cerrada" };
 const TONOS: Record<Estado, "ambar" | "verde" | "neutro" | "lleno"> = { NEW: "ambar", IN_PROGRESS: "verde", QUOTED: "lleno", CLOSED: "neutro" };
-const MODOS: Record<Modo, string> = { LITHOPHANE: "Litofanía", RELIEF: "Relieve", SILHOUETTE: "Silueta" };
+const MODOS: Record<Modo, string> = { LITHOPHANE: "Litofanía", RELIEF: "Relieve", SILHOUETTE: "Silueta", FIGURINE: "Figura 3D" };
 const MATERIALES: Record<Solicitud["material"], string> = { PLA: "PLA", PETG: "PETG", RESIN: "Resina" };
 
 const mm = (n: number) => n.toLocaleString("es-CO", { maximumFractionDigits: 1 });
+
+/** Una placa trae ancho, relieve y base; una figura, solo su altura (el resto sale del diseño). */
+const medidaCorta = (s: Solicitud) => (s.widthMm === null ? `${s.heightMm} mm de alto` : `${s.widthMm} × ${s.heightMm} mm`);
+
+function medidaCompleta(s: Solicitud): string {
+  if (s.widthMm === null || s.depthMm === null || s.baseMm === null) return `Figura de ${s.heightMm} mm de alto (aproximada, a definir con el diseño)`;
+  return `${s.widthMm} × ${s.heightMm} mm · relieve de ${mm(s.depthMm)} mm sobre una base de ${mm(s.baseMm)} mm (${mm(s.baseMm + s.depthMm)} mm en total)`;
+}
 const POR_PAGINA = 25;
 
 export default function Impresiones() {
@@ -82,7 +90,7 @@ function Pantalla() {
                   </button>
                 ),
               },
-              { titulo: "Medidas", celda: (s) => `${s.widthMm} × ${s.heightMm} mm` },
+              { titulo: "Medidas", celda: medidaCorta },
               { titulo: "Cantidad", clase: "num", celda: (s) => s.quantity },
               { titulo: "Recibida", celda: (s) => fecha(s.createdAt, true) },
               { titulo: "Estado", celda: (s) => <Insignia tono={TONOS[s.status]}>{ESTADOS[s.status]}</Insignia> },
@@ -129,7 +137,7 @@ function Detalle({ solicitud: s, onCerrar, onGuardada }: { solicitud: Solicitud;
       {error ? <Aviso tono="error">{error}</Aviso> : null}
 
       <div className="foto-admin" style={{ maxWidth: 320 }}>
-        <div className="marco-foto" style={{ aspectRatio: `${s.widthMm} / ${s.heightMm}` }}>
+        <div className="marco-foto" style={{ aspectRatio: s.widthMm === null ? "4 / 3" : `${s.widthMm} / ${s.heightMm}` }}>
           <Image src={s.imageUrl} alt={`Imagen que envió ${s.name}`} fill sizes="320px" style={{ objectFit: "contain" }} />
         </div>
       </div>
@@ -146,15 +154,20 @@ function Detalle({ solicitud: s, onCerrar, onGuardada }: { solicitud: Solicitud;
           {s.invert ? " · tonos invertidos (lo claro sube)" : ""}
         </dd>
         <dt>Medidas</dt>
-        <dd>
-          {s.widthMm} × {s.heightMm} mm · relieve de {mm(s.depthMm)} mm sobre una base de {mm(s.baseMm)} mm ({mm(s.baseMm + s.depthMm)} mm en total)
-        </dd>
+        <dd>{medidaCompleta(s)}</dd>
         <dt>Material</dt>
         <dd>
           {MATERIALES[s.material]} ·{" "}
           <span
             aria-hidden="true"
-            style={{ display: "inline-block", width: 14, height: 14, verticalAlign: "middle", background: s.color, boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.3)" }}
+            style={{
+              display: "inline-block",
+              width: 14,
+              height: 14,
+              verticalAlign: "middle",
+              background: s.color,
+              boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.3)",
+            }}
           />{" "}
           {s.color}
         </dd>

@@ -52,6 +52,11 @@
     aspect-ratio: 4 / 3; place-items: center; padding: 24px; text-align: center; color: var(--tinta-suave);
   }
   .visor-sin-3d p { max-width: 40ch; }
+  /* Figura: no hay vista 3D, se muestra la imagen de la que se diseñará. */
+  .visor-figura img {
+    display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain;
+    background: radial-gradient(circle at 50% 38%, var(--papel), var(--suelo-sombra) 75%);
+  }
 
   /* ---- Carga de la imagen: grande al empezar, una franja cuando ya hay imagen ---- */
   .carga {
@@ -80,8 +85,9 @@
   .grupo-ajustes { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; }
   .grupo-ajustes legend { font-weight: 700; font-size: 1rem; margin-bottom: 10px; padding: 0; }
   .impresion .tipos { grid-template-columns: 1fr; }
-  @media (min-width: 1200px) { .impresion .tipos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 900px) and (min-width: 601px) { .impresion .tipos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Cuatro tipos: de a dos cuando hay espacio. */
+  @media (min-width: 1200px) { .impresion .tipos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) and (min-width: 601px) { .impresion .tipos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .impresion .campo-corto { max-width: 160px; }
 
   .deslizador label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
